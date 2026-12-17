@@ -144,6 +144,8 @@ static int DeviceIndexGamepad(void)
     SDL_JoystickGUID guid, dev_guid;
     int index = -1;
 
+// uwp: this is causing woes because the guid shifts, just grab first controller
+#ifndef _UWP
     if (strcmp(joystick_guid, ""))
     {
         guid = SDL_JoystickGetGUIDFromString(joystick_guid);
@@ -161,6 +163,7 @@ static int DeviceIndexGamepad(void)
         // Maybe the index has moved?
         index = FindSpecificGamepad(guid);
     }
+#endif
 
     // If the previous gamepad isn't present, see if a different one is
     // available.
@@ -523,7 +526,12 @@ void I_InitJoystick(void)
 
     if (use_gamepad)
     {
+#ifndef _UWP
         I_InitGamepad();
+#else
+        // uwp will call in when the gamepad connects (not sure why necessary, race condition?)
+        SDL_Init(SDL_INIT_GAMECONTROLLER);
+#endif
         return;
     }
 

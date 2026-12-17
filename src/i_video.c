@@ -516,6 +516,13 @@ void I_GetEvent(void)
                 }
                 break;
 
+            case SDL_CONTROLLERDEVICEADDED:
+            case SDL_CONTROLLERDEVICEREMOVED:
+                // uwp in specific has slightly delayed gamepad setup so need it event driven
+                I_InitGamepad();
+
+                break;
+
             default:
                 break;
         }
@@ -1891,7 +1898,21 @@ void I_InitGraphics(void)
 
     // clear out any events waiting at the start and center the mouse
   
-    while (SDL_PollEvent(&dummy));
+    while (SDL_PollEvent(&dummy))
+    {
+        switch (dummy.type)
+        {
+            // repeated in main poll in case it somehow slips thru, but we need to catch here on UWP or joystick fails most of the time
+            case SDL_CONTROLLERDEVICEADDED:
+            case SDL_CONTROLLERDEVICEREMOVED:
+                I_InitGamepad();
+                break;
+
+            default:
+                break;
+
+        }
+    }
 
     initialized = true;
 
