@@ -84,6 +84,10 @@ int main(int argc, char **argv)
 
     SDL_SetHint(SDL_HINT_NO_SIGNAL_HANDLERS, "1");
 
+#ifdef _UWP
+    SDL_SetHint(SDL_HINT_WINRT_HANDLE_BACK_BUTTON, "1");
+#endif
+
     // start doom
 
     D_DoomMain ();

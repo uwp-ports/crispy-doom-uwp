@@ -29,6 +29,10 @@ SOFTWARE.
 #include <windows.h>
 #include <shlwapi.h>
 
+#ifdef _UWP
+#include <stdlib.h> // weird issues with access violations without this hint
+#endif
+
 #ifdef _MSC_VER
 #pragma comment(lib, "Shlwapi.lib")
 #endif
@@ -309,7 +313,11 @@ static wchar_t *__get_buffer()
     wchar_t *name = malloc(sizeof(wchar_t) * (NTFS_MAX_PATH + NAME_MAX + 8));
     if (name)
     {
+#ifndef _UWP
         memcpy(name, L"\\\\?\\", sizeof(wchar_t) * 4);
+#else
+        name[0] = "\0";
+#endif
     }
     return name;
 }

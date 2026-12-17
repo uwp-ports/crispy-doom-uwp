@@ -800,6 +800,11 @@ static void BuildIWADDirList(void)
     // be different from the current directory.
     AddIWADDir(M_DirName(myargv[0]));
 
+#ifdef _UWP
+    // todo: Needs to be selectable ala gzdoom, also need to update config/save storage
+    AddIWADDir("E:/zandronum");
+#endif
+
     // Add DOOMWADDIR if it is in the environment
     env = M_getenv("DOOMWADDIR");
     if (env != NULL)
