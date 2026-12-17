@@ -210,6 +210,7 @@ if (CMAKE_SYSTEM_NAME STREQUAL "WindowsStore")
 
     set(DepFiles
         ${CMAKE_SOURCE_DIR}/uwp/Package.appxmanifest
+        ${CMAKE_SOURCE_DIR}/uwp/gzdoom.sf2
 	)
 
     set_property(SOURCE ${DepFiles} PROPERTY VS_DEPLOYMENT_CONTENT 1)

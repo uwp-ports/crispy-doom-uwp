@@ -80,6 +80,11 @@ static boolean I_FL_InitMusic(void)
 {
     int sf_id;
 
+#ifdef _UWP
+    // todo: maybe configurable by a default cvar? testing this way for now
+    fsynth_sf_path = "gzdoom.sf2";
+#endif
+
     if (strlen(fsynth_sf_path) == 0)
     {
         fprintf(stderr,
