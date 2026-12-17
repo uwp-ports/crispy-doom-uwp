@@ -114,6 +114,7 @@ static const SDL_Color ega_colors[] =
 
 static int Win32_UseLargeFont(void)
 {
+#if !_UWP
     HDC hdc = GetDC(NULL);
     int dpix;
 
@@ -129,6 +130,9 @@ static int Win32_UseLargeFont(void)
     // then consider this an appropriate threshold for using the large font.
 
     return dpix >= 144;
+#else
+    return 0;
+#endif
 }
 
 #endif

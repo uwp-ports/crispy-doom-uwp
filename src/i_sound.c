@@ -96,7 +96,7 @@ static const sound_module_t *sound_modules[] =
 
 static const music_module_t *music_modules[] =
 {
-#ifdef _WIN32
+#if _WIN32 && !_UWP
     &music_win_module,
 #endif
 #ifdef HAVE_FLUIDSYNTH
@@ -105,7 +105,9 @@ static const music_module_t *music_modules[] =
 #ifndef DISABLE_SDL2MIXER
     &music_sdl_module,
 #endif // DISABLE_SDL2MIXER
+#ifndef _UWP
     &music_opl_module,
+#endif
     NULL,
 };
 
@@ -172,7 +174,7 @@ static void InitMusicModule(void)
                             music_modules[i]->sound_devices,
                             music_modules[i]->num_sound_devices))
         {
-        #ifdef _WIN32
+        #if _WIN32 && !_UWP
             // Skip the native Windows MIDI module if using Timidity.
 
             if (strcmp(timidity_cfg_path, "") &&
@@ -552,17 +554,20 @@ void I_BindSoundVariables(void)
     M_BindIntVariable("snd_mport",               &snd_mport);
     M_BindIntVariable("snd_maxslicetime_ms",     &snd_maxslicetime_ms);
     M_BindStringVariable("snd_musiccmd",         &snd_musiccmd);
-    M_BindStringVariable("snd_dmxoption",        &snd_dmxoption);
     M_BindIntVariable("snd_samplerate",          &snd_samplerate);
     M_BindIntVariable("snd_cachesize",           &snd_cachesize);
-    M_BindIntVariable("opl_io_port",             &opl_io_port);
     M_BindIntVariable("snd_pitchshift",          &snd_pitchshift);
+
+#ifndef _UWP
+    M_BindStringVariable("snd_dmxoption",        &snd_dmxoption);
+    M_BindIntVariable("opl_io_port",             &opl_io_port);
+#endif
 
     M_BindStringVariable("music_pack_path",      &music_pack_path);
     M_BindStringVariable("timidity_cfg_path",    &timidity_cfg_path);
     M_BindStringVariable("gus_patch_path",       &gus_patch_path);
     M_BindIntVariable("gus_ram_kb",              &gus_ram_kb);
-#ifdef _WIN32
+#if _WIN32 && !_UWP
     M_BindStringVariable("winmm_midi_device",    &winmm_midi_device);
     M_BindIntVariable("winmm_complevel",         &winmm_complevel);
     M_BindIntVariable("winmm_reset_type",        &winmm_reset_type);

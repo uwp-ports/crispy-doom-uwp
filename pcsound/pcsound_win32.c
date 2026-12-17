@@ -64,7 +64,11 @@ static int PCSound_Win32_Init(pcsound_callback_func callback_func)
 
     osvi.dwOSVersionInfoSize = sizeof(osvi);
 
+#ifndef _UWP
     result = GetVersionEx(&osvi);
+#else
+    result = 0;
+#endif
 
     if (!result)
     {

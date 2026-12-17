@@ -1,7 +1,25 @@
 set(CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 
 cmake_minimum_required(VERSION 3.7.2)
-project("Crispy Doom" VERSION 7.2.0 LANGUAGES C)
+
+if (CMAKE_SYSTEM_NAME STREQUAL "WindowsStore")
+    # Force compatible SDK
+    set(CMAKE_SYSTEM_VERSION 10.0.26100.0) # Not sure why this doesn't take on latest vs
+    set(CMAKE_VS_WINDOWS_TARGET_PLATFORM_VERSION_MAXIMUM "10.0.26100.0")
+
+    set(CMAKE_CXX_STANDARD 17)
+    set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+    # inspired by aerisarn gzdoom cfg
+    message("Setting Dynamic C/CXX linking")
+    set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL")
+
+    message("Using vcpkg on WindowsStore")
+    set(VCPKG_TARGET_TRIPLET "x64-uwp" CACHE STRING "" FORCE)
+    set(VCPKG_OVERLAY_PORTS "${CMAKE_CURRENT_LIST_DIR}/ports" CACHE STRING "" FORCE)
+endif()
+
+project("Crispy Doom" VERSION 7.2.0 LANGUAGES C CXX)
 
 set(CMAKE_C_STANDARD 99)
 
@@ -28,6 +46,12 @@ if(MSVC)
 else()
     add_compile_options("-Wall" "-Wdeclaration-after-statement"
                         "-Wredundant-decls")
+endif()
+
+if (CMAKE_SYSTEM_NAME STREQUAL "WindowsStore")
+    # Bypass unsigned arithmetic errors that plague UWP
+    add_compile_options(/wd4146)
+    add_compile_definitions(_UWP)
 endif()
 
 option(CMAKE_FIND_PACKAGE_PREFER_CONFIG
@@ -101,6 +125,12 @@ configure_file(src/setup-res.rc.in src/setup-res.rc)
 configure_file(src/setup/setup-manifest.xml.in src/setup/setup-manifest.xml)
 configure_file(src/strife-res.rc.in src/strife-res.rc)
 
-foreach(SUBDIR textscreen opl pcsound src)
+foreach(SUBDIR textscreen pcsound src)
     add_subdirectory("${SUBDIR}")
 endforeach()
+
+
+if (NOT CMAKE_SYSTEM_NAME STREQUAL "WindowsStore")
+    # Lots of incompatibility with the opl src, may clean it up later but for now disabled in favor of fluidsynth
+    add_subdirectory(opl)
+endif()

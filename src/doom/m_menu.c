@@ -3115,6 +3115,7 @@ void M_StartControlPanel (void)
 
 static void M_DrawOPLDev(void)
 {
+#ifndef _UWP
     char debug[1024];
     char *curr, *p;
     int line;
@@ -3142,6 +3143,7 @@ static void M_DrawOPLDev(void)
 
         curr = p + 1;
     }
+#endif
 }
 
 //

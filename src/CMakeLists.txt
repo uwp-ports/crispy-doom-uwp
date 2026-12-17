@@ -45,7 +45,12 @@ if (DEFINED EMSCRIPTEN)
         set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -s USE_SDL_NET=2")
     endif()
 else()
-    set(SDL_LINK_LIBS SDL2::SDL2main SDL2::SDL2)
+    if (CMAKE_SYSTEM_NAME STREQUAL "WindowsStore")
+        # No SDL2main in UWP impl, handled via SDL_winrt_main_NonXAML.cpp
+        set(SDL_LINK_LIBS SDL2::SDL2)
+    else()
+        set(SDL_LINK_LIBS SDL2::SDL2main SDL2::SDL2)
+    endif()
     if(ENABLE_SDL2_MIXER)
         list(APPEND SDL_LINK_LIBS SDL2_mixer::SDL2_mixer)
     endif()
@@ -80,7 +85,6 @@ set(GAME_SOURCE_FILES
     i_joystick.c        i_joystick.h
                         i_swap.h
     i_musicpack.c
-    i_oplmusic.c
     i_pcsound.c
     i_sdlmusic.c
     i_sdlsound.c
@@ -89,7 +93,6 @@ set(GAME_SOURCE_FILES
     i_truecolor.c       i_truecolor.h
     i_video.c           i_video.h
     i_videohr.c         i_videohr.h
-    i_winmusic.c
     midifallback.c      midifallback.h
     midifile.c          midifile.h
     mus2mid.c           mus2mid.h
@@ -136,6 +139,14 @@ if(WIN32)
     list(APPEND GAME_SOURCE_FILES
          "../win32/win_opendir.c" "../win32/win_opendir.h")
 
+    # no native midi calls available uwp, fluidsynth only
+    if (NOT CMAKE_SYSTEM_NAME STREQUAL "WindowsStore")
+        list(APPEND GAME_SOURCE_FILES
+            i_oplmusic.c
+            i_winmusic.c
+        )
+    endif()
+
     list(APPEND GAME_INCLUDE_DIRS
          "${PROJECT_SOURCE_DIR}/win32/")
 endif()
@@ -152,7 +163,22 @@ set(DEHACKED_SOURCE_FILES
 set(SOURCE_FILES ${COMMON_SOURCE_FILES} ${GAME_SOURCE_FILES})
 set(SOURCE_FILES_WITH_DEH ${SOURCE_FILES} ${DEHACKED_SOURCE_FILES})
 
-set(EXTRA_LIBS ${SDL_LINK_LIBS} textscreen pcsound opl)
+set(EXTRA_LIBS ${SDL_LINK_LIBS} textscreen pcsound)
+if (NOT CMAKE_SYSTEM_NAME STREQUAL "WindowsStore")
+    list(APPEND EXTRA_LIBS opl)
+else()
+    # Setup UWP version of SDLmain
+    set(UWP_SDL_MAIN ${CMAKE_SOURCE_DIR}/uwp/SDL_winrt_main_NonXAML.cpp)
+
+    # todo: this is clean for everything but hexen which gets UWP_SDL_MAIN tacked on below
+    list(APPEND SOURCE_FILES_WITH_DEH
+        ${UWP_SDL_MAIN}
+    )
+
+    set_source_files_properties (${UWP_SDL_MAIN} PROPERTIES COMPILE_OPTIONS "-permissive;-ZW")
+    set_source_files_properties (${UWP_SDL_MAIN} PROPERTIES SKIP_PRECOMPILE_HEADERS TRUE )
+endif()
+
 if(SampleRate_FOUND)
     list(APPEND EXTRA_LIBS SampleRate::samplerate)
 endif()
@@ -166,12 +192,54 @@ if(WIN32)
 	list(APPEND EXTRA_LIBS winmm shlwapi)
 endif()
 
+#todo: maybe put this into a helper when setting up other games?
+# data deploy config
+if (CMAKE_SYSTEM_NAME STREQUAL "WindowsStore")
+    set(AssetFiles
+        ${CMAKE_SOURCE_DIR}/uwp/Assets/LockScreenLogo.scale-200.png
+		${CMAKE_SOURCE_DIR}/uwp/Assets/SplashScreen.scale-200.png
+		${CMAKE_SOURCE_DIR}/uwp/Assets/Square44x44Logo.scale-200.png
+		${CMAKE_SOURCE_DIR}/uwp/Assets/Square44x44Logo.targetsize-24_altform-unplated.png
+		${CMAKE_SOURCE_DIR}/uwp/Assets/Square150x150Logo.scale-200.png
+		${CMAKE_SOURCE_DIR}/uwp/Assets/StoreLogo.png
+		${CMAKE_SOURCE_DIR}/uwp/Assets/Wide310x150Logo.scale-200.png
+	)
+
+    set_property(SOURCE ${AssetFiles} PROPERTY VS_DEPLOYMENT_CONTENT 1)
+	set_property(SOURCE ${AssetFiles} PROPERTY VS_DEPLOYMENT_LOCATION "Assets")
+
+    set(DepFiles
+        ${CMAKE_SOURCE_DIR}/uwp/Package.appxmanifest
+	)
+
+    set_property(SOURCE ${DepFiles} PROPERTY VS_DEPLOYMENT_CONTENT 1)
+	set_property(SOURCE ${DepFiles} PROPERTY VS_DEPLOYMENT_LOCATION ".")
+
+    list(APPEND SOURCE_FILES_WITH_DEH ${AssetFiles} ${DepFiles} ${DllFiles})
+endif()
+
 if(WIN32)
     add_executable("${PROGRAM_PREFIX}doom" WIN32 ${SOURCE_FILES_WITH_DEH} "${CMAKE_CURRENT_BINARY_DIR}/doom-res.rc")
 else()
     add_executable("${PROGRAM_PREFIX}doom" ${SOURCE_FILES_WITH_DEH})
 endif()
 
+if (CMAKE_SYSTEM_NAME STREQUAL "WindowsStore")
+    # UWP hackery due to msvcrt collision
+    # todo: setup for each app? only working with doom currently...
+    target_link_options(${PROGRAM_PREFIX}doom PRIVATE 
+		/nodefaultlib:vccorlib$<$<CONFIG:Debug>:d>
+		/nodefaultlib:msvcrt$<$<CONFIG:Debug>:d>
+		vccorlib$<$<CONFIG:Debug>:d>.lib 
+		msvcrt$<$<CONFIG:Debug>:d>.lib)
+
+    # Copy the DLLs since nobody at microsoft thought to do it for us
+    set_target_properties("${PROGRAM_PREFIX}doom" PROPERTIES
+        VS_USER_PROPS "${CMAKE_SOURCE_DIR}/uwp/deployment.props"
+    )
+
+    set_target_properties(${PROGRAM_PREFIX}doom PROPERTIES VS_WINDOWS_TARGET_PLATFORM_MIN_VERSION 10.0.19041.0)
+endif()
 target_include_directories("${PROGRAM_PREFIX}doom" PRIVATE ${GAME_INCLUDE_DIRS})
 target_link_libraries("${PROGRAM_PREFIX}doom" doom ${EXTRA_LIBS})
 set_target_properties("${PROGRAM_PREFIX}doom" PROPERTIES COMPILE_FLAGS "${SDL_FLAGS}")
@@ -197,7 +265,7 @@ if(MSVC)
 endif()
 
 if(WIN32)
-    add_executable("${PROGRAM_PREFIX}hexen" WIN32 ${SOURCE_FILES} "${CMAKE_CURRENT_BINARY_DIR}/hexen-res.rc")
+    add_executable("${PROGRAM_PREFIX}hexen" WIN32 ${SOURCE_FILES} ${UWP_SDL_MAIN} "${CMAKE_CURRENT_BINARY_DIR}/hexen-res.rc")
 else()
     add_executable("${PROGRAM_PREFIX}hexen" ${SOURCE_FILES})
 endif()

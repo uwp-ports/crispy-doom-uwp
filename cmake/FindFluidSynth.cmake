@@ -63,7 +63,7 @@ find_package(PkgConfig QUIET)
 pkg_check_modules(PC_FluidSynth QUIET fluidsynth>=${FluidSynth_FIND_VERSION})
 
 find_library(FluidSynth_LIBRARIES
-  NAMES fluidsynth
+  NAMES fluidsynth libfluidsynth-3
   HINTS
   "${FluidSynth_DIR}/lib"
   ${PC_FluidSynth_LIBDIR}
