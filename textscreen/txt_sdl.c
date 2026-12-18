@@ -51,6 +51,7 @@ typedef struct
 
 #define BLINK_PERIOD 250
 
+SDL_GameController *activeController;
 SDL_Window *TXT_SDLWindow;
 static SDL_Surface *screenbuffer;
 static unsigned char *screendata;
@@ -131,7 +132,8 @@ static int Win32_UseLargeFont(void)
 
     return dpix >= 144;
 #else
-    return 0;
+    // todo: maybe check for lower res but in general we want large font on xbox uwp
+    return 1;
 #endif
 }
 
@@ -234,10 +236,13 @@ int TXT_Init(void)
 {
     int flags = 0;
 
-    if (SDL_Init(SDL_INIT_VIDEO) < 0)
+    if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER) < 0)
     {
         return 0;
     }
+
+    // added/removed events don't seem to fire again on xbox uwp, so just open it so we can read events
+    SDL_GameController* activeController = SDL_GameControllerOpen(0);
 
     ChooseFont();
 
@@ -317,7 +322,10 @@ void TXT_Shutdown(void)
     screenbuffer = NULL;
     SDL_DestroyRenderer(renderer);
     SDL_DestroyWindow(TXT_SDLWindow);
-    SDL_QuitSubSystem(SDL_INIT_VIDEO);
+    if (activeController)
+        SDL_GameControllerClose(activeController);
+
+    SDL_QuitSubSystem(SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER);
 }
 
 void TXT_SetColor(txt_color_t color, int r, int g, int b)
@@ -671,6 +679,17 @@ signed int TXT_GetChar(void)
                     return TXT_UNICODE_TO_KEY(result);
                 }
                 break;
+
+            case SDL_CONTROLLERBUTTONDOWN:
+                switch (ev.cbutton.button)
+                {
+                    case SDL_CONTROLLER_BUTTON_A:
+                    case SDL_CONTROLLER_BUTTON_B:
+                        return 27;
+
+                    default:
+                        return 0;
+                }
 
             case SDL_QUIT:
                 // Quit = escape
