@@ -1,8 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-  <ItemGroup>
-    <None Include="$(OutDir)*.dll">
-      <DeploymentContent>true</DeploymentContent>
-    </None>
-  </ItemGroup>
+  <Target Name="AddVcpkgDllsToAppx" BeforeTargets="_ComputeAppxPackagePayload">
+    <ItemGroup>
+      <VcpkgAppxDll Include="$(OutDir)*.dll" />
+      <AppxPackagePayload Include="@(VcpkgAppxDll->'%(FullPath)')">
+        <TargetPath>%(Filename)%(Extension)</TargetPath>
+      </AppxPackagePayload>
+    </ItemGroup>
+    <Message Importance="high" Text="Appx DLLs: @(VcpkgAppxDll->'%(Filename)%(Extension)', ', ')" />
+  </Target>
 </Project>
