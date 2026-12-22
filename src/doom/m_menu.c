@@ -2364,7 +2364,52 @@ boolean M_Responder (event_t* ev)
     ch = 0;
     key = -1;
 	
-    if (ev->type == ev_joystick)
+    // Cleaner gamepad events
+    if (ev->type == ev_gamepad)
+    {
+        if (ev->data1 == SDL_CONTROLLER_BUTTON_A)
+        {
+			// Simulate a 'Y' keypress when Doom show a Y/N dialog with Fire button.
+			if (messageToPrint && messageNeedsInput)
+			{
+				key = key_menu_confirm;
+			}
+			// Simulate pressing "Enter" when we are supplying a save slot name
+			else if (saveStringEnter)
+			{
+				key = KEY_ENTER;
+			}
+			else
+			{
+				// if selecting a save slot via joypad, set a flag
+				if (currentMenu == &SaveDef)
+				{
+					joypadSave = true;
+				}
+				key = key_menu_forward;
+			}
+			joywait = I_GetTime() + 5;
+		}
+		if (ev->data1 == SDL_CONTROLLER_BUTTON_B)
+		{
+			// Simulate a 'N' keypress when Doom show a Y/N dialog with Use button.
+			if (messageToPrint && messageNeedsInput)
+			{
+				key = key_menu_abort;
+			}
+			// If user was entering a save name, back out
+			else if (saveStringEnter)
+			{
+				key = KEY_ESCAPE;
+			}
+			else
+			{
+				key = key_menu_back;
+			}
+			joywait = I_GetTime() + 5;
+		}
+	}
+    else if (ev->type == ev_joystick)
     {
         // Simulate key presses from joystick events to interact with the menu.
 
@@ -2406,7 +2451,8 @@ boolean M_Responder (event_t* ev)
 
 #define JOY_BUTTON_MAPPED(x) ((x) >= 0)
 #define JOY_BUTTON_PRESSED(x) (JOY_BUTTON_MAPPED(x) && (ev->data1 & (1 << (x))) != 0)
-
+#ifndef _UWP
+            // this impl is messy and fires off if you hold the button down, should only do once per event instead of checking every time
             if (JOY_BUTTON_PRESSED(joybfire))
             {
                 // Simulate a 'Y' keypress when Doom show a Y/N dialog with Fire button.
@@ -2448,6 +2494,7 @@ boolean M_Responder (event_t* ev)
                 }
                 joywait = I_GetTime() + 5;
             }
+#endif // _UWP
         }
         if (JOY_BUTTON_PRESSED(joybmenu))
         {

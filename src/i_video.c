@@ -523,6 +523,13 @@ void I_GetEvent(void)
 
                 break;
 
+            case SDL_CONTROLLERBUTTONDOWN:
+                event_t event;
+                event.type = ev_gamepad;
+                event.data1 = sdlevent.cbutton.button;
+                D_PostEvent(&event);
+                break;
+
             default:
                 break;
         }

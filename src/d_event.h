@@ -63,6 +63,12 @@ typedef enum
     //    data6: Dpad and analog stick direction.
     ev_joystick,
 
+    // Gamepad state
+    //    mostly the same as joystick state, a hack to pump events to the menu in a cleaner way.
+    //    existing code would check if button was pressed so it you held it down it would race thru menu
+    //    Instead we're opting for processing the button down event which will only emit once per press
+    ev_gamepad,
+
     // Quit event. Triggered when the user clicks the "close" button
     // to terminate the application.
     ev_quit
