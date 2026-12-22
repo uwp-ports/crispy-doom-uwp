@@ -40,13 +40,13 @@ static SDL_Joystick *joystick = NULL;
 
 // Standard default.cfg Joystick enable/disable
 
-static int usejoystick = 0;
+static int usejoystick = 1;
 
 // Use SDL_gamecontroller interface for the selected device
-static int use_gamepad = 0;
+static int use_gamepad = 1;
 
 // SDL_GameControllerType of gamepad
-static int gamepad_type = 0;
+static int gamepad_type = 2;
 
 // SDL GUID and index of the joystick to use.
 static char *joystick_guid = "";
@@ -55,23 +55,23 @@ static int joystick_index = -1;
 // Which joystick axis to use for horizontal movement, and whether to
 // invert the direction:
 
-static int joystick_x_axis = 0;
+static int joystick_x_axis = SDL_CONTROLLER_AXIS_RIGHTX;
 static int joystick_x_invert = 0;
 
 // Which joystick axis to use for vertical movement, and whether to
 // invert the direction:
 
-static int joystick_y_axis = 1;
+static int joystick_y_axis = SDL_CONTROLLER_AXIS_LEFTY;
 static int joystick_y_invert = 0;
 
 // Which joystick axis to use for strafing?
 
-static int joystick_strafe_axis = -1;
+static int joystick_strafe_axis = SDL_CONTROLLER_AXIS_LEFTX;
 static int joystick_strafe_invert = 0;
 
 // Which joystick axis to use for looking?
 
-static int joystick_look_axis = -1;
+static int joystick_look_axis = SDL_CONTROLLER_AXIS_RIGHTY;
 static int joystick_look_invert = 0;
 
 // Configurable dead zone for each axis, specified as a percentage of the axis
@@ -89,9 +89,32 @@ int joystick_look_sensitivity = 10;
 
 // Virtual to physical button joystick button mapping. By default this
 // is a straight mapping.
+#ifndef _UWP
 static int joystick_physical_buttons[NUM_VIRTUAL_BUTTONS] = {
     0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16
 };
+#else
+// taken from a prebaked config, mapped up to SDL constants where possible...
+// for now users will need to generate a new config on pc and copy it over for different controls
+static int joystick_physical_buttons[NUM_VIRTUAL_BUTTONS] = {
+    GAMEPAD_BUTTON_TRIGGERRIGHT,
+    SDL_CONTROLLER_BUTTON_A,
+    SDL_CONTROLLER_BUTTON_X,
+    GAMEPAD_BUTTON_TRIGGERLEFT,
+    SDL_CONTROLLER_BUTTON_BACK,
+    SDL_CONTROLLER_BUTTON_GUIDE,
+    SDL_CONTROLLER_BUTTON_LEFTSHOULDER,
+    SDL_CONTROLLER_BUTTON_RIGHTSHOULDER,
+    SDL_CONTROLLER_BUTTON_Y,
+    SDL_CONTROLLER_BUTTON_START,
+    SDL_CONTROLLER_BUTTON_DPAD_UP,
+    SDL_CONTROLLER_BUTTON_DPAD_UP,
+    SDL_CONTROLLER_BUTTON_DPAD_DOWN,
+    SDL_CONTROLLER_BUTTON_DPAD_LEFT,
+    SDL_CONTROLLER_BUTTON_DPAD_RIGHT,
+    15,
+    16};
+#endif
 
 void I_ShutdownGamepad(void)
 {
@@ -211,6 +234,7 @@ void I_InitGamepad(void)
     joystick_index = index;
     gamepad_type = SDL_GameControllerTypeForIndex(index);
 
+#ifndef _UWP
     if (strcmp(joystick_guid, ""))
     {
         joystick_guid = malloc(GUID_STRING_BUF_SIZE);
@@ -218,6 +242,7 @@ void I_InitGamepad(void)
 
     guid = SDL_JoystickGetDeviceGUID(joystick_index);
     SDL_JoystickGetGUIDString(guid, joystick_guid, GUID_STRING_BUF_SIZE);
+#endif
 
     // GameController events do not fire if Joystick events are disabled.
     SDL_JoystickEventState(SDL_ENABLE);
@@ -483,6 +508,7 @@ static boolean IsValidAxis(int axis)
 
 static int DeviceIndex(void)
 {
+#ifndef _UWP
     SDL_JoystickGUID guid, dev_guid;
     int i;
 
@@ -513,13 +539,20 @@ static int DeviceIndex(void)
 
     // No joystick found with the expected GUID.
     return -1;
+#else
+    return 0;
+#endif
 }
 
 void I_InitJoystick(void)
 {
     int index;
 
+#ifndef _UWP
     if (!usejoystick || !strcmp(joystick_guid, ""))
+#else
+    if (!usejoystick)
+#endif
     {
         return;
     }

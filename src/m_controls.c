@@ -217,20 +217,20 @@ int key_menu_reloadlevel = 0; // [crispy]
 //
 
 int joybfire = 0;
-int joybstrafe = 1;
-int joybuse = 3;
-int joybspeed = 2;
+int joybstrafe = -1;
+int joybuse = 1;
+int joybspeed = 29;
 
 int joybstrafeleft = -1;
 int joybstraferight = -1;
 
-int joybjump = -1;
+int joybjump = 8;
 
-int joybprevweapon = -1;
-int joybnextweapon = -1;
+int joybprevweapon = 6;
+int joybnextweapon = 7;
 
-int joybmenu = -1;
-int joybautomap = -1;
+int joybmenu = 9;
+int joybautomap = 10;
 
 int joybuseartifact = -1;
 int joybinvleft = -1;

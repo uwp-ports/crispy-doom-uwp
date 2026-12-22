@@ -384,11 +384,13 @@ static void HandleWindowEvent(SDL_WindowEvent *event)
             last_resize_time = SDL_GetTicks();
             break;
 
+#ifndef _UWP
         // Don't render the screen when the window is minimized:
-
+        // uwp: minimized event flows but restore/maximized appears to be missing? disabled for now
         case SDL_WINDOWEVENT_MINIMIZED:
             screenvisible = false;
             break;
+#endif
 
         case SDL_WINDOWEVENT_MAXIMIZED:
         case SDL_WINDOWEVENT_RESTORED:
