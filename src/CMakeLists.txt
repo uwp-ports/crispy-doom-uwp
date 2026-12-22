@@ -215,12 +215,10 @@ endif()
 if (CMAKE_SYSTEM_NAME STREQUAL "WindowsStore")
     set(AssetFiles
         ${CMAKE_SOURCE_DIR}/uwp/Assets/LockScreenLogo.scale-200.png
-		${CMAKE_SOURCE_DIR}/uwp/Assets/SplashScreen.scale-200.png
 		${CMAKE_SOURCE_DIR}/uwp/Assets/Square44x44Logo.scale-200.png
 		${CMAKE_SOURCE_DIR}/uwp/Assets/Square44x44Logo.targetsize-24_altform-unplated.png
 		${CMAKE_SOURCE_DIR}/uwp/Assets/Square150x150Logo.scale-200.png
 		${CMAKE_SOURCE_DIR}/uwp/Assets/StoreLogo.png
-		${CMAKE_SOURCE_DIR}/uwp/Assets/Wide310x150Logo.scale-200.png
 	)
 
     set_property(SOURCE ${AssetFiles} PROPERTY VS_DEPLOYMENT_CONTENT 1)

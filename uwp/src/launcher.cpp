@@ -152,7 +152,7 @@ extern "C" void RunLauncher(const char *dataDir)
 		ImGui::SetNextWindowPos(ImVec2(size.x * .05f, size.y * .05f));
 		ImGui::SetNextWindowSize(ImVec2(size.x * .9f, size.y * .9f));
 		ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
-		ImGui::Begin("Crispy Doom", nullptr, ImGuiWindowFlags_NoDecoration);
+		ImGui::Begin("Crispy Doom 7.2", nullptr, ImGuiWindowFlags_NoDecoration);
 		ImGui::PopStyleVar();
 		ImGui::TextUnformatted("Crispy Doom    Start: Launch current config   Y: Clear selected mods");
 
