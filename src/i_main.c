@@ -31,6 +31,11 @@
 #include "m_argv.h"
 #include "m_misc.h"
 
+#ifdef _UWP
+const char *uwp_GetIWADDir(void);
+void RunLauncher(const char *);
+#endif
+
 
 //
 // D_DoomMain()
@@ -86,6 +91,7 @@ int main(int argc, char **argv)
 
 #ifdef _UWP
     SDL_SetHint(SDL_HINT_WINRT_HANDLE_BACK_BUTTON, "1");
+    RunLauncher(uwp_GetIWADDir());
 #endif
 
     // start doom

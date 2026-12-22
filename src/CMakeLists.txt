@@ -170,14 +170,31 @@ else()
     # Setup UWP version of SDLmain
     set(UWP_SDL_MAIN ${CMAKE_SOURCE_DIR}/uwp/SDL_winrt_main_NonXAML.cpp)
 
+    # imgui used for launcher
+    include(FetchContent)
+	FetchContent_Declare(imgui GIT_REPOSITORY https://github.com/ocornut/imgui.git GIT_TAG v1.91.9)
+	FetchContent_MakeAvailable(imgui)
+	include_directories(${imgui_SOURCE_DIR} ${imgui_SOURCE_DIR}/backends)
+	set( IMGUI_SOURCES
+		${imgui_SOURCE_DIR}/imgui.cpp
+		${imgui_SOURCE_DIR}/imgui_draw.cpp
+		${imgui_SOURCE_DIR}/imgui_tables.cpp
+		${imgui_SOURCE_DIR}/imgui_widgets.cpp
+		${imgui_SOURCE_DIR}/backends/imgui_impl_sdl2.cpp
+		${imgui_SOURCE_DIR}/backends/imgui_impl_sdlrenderer2.cpp )
+
     # todo: this is clean for everything but hexen which gets UWP_SDL_MAIN tacked on below
     list(APPEND SOURCE_FILES_WITH_DEH
         ${UWP_SDL_MAIN}
+        ${IMGUI_SOURCES}
+        ${CMAKE_SOURCE_DIR}/uwp/src/launcher.cpp
         ${CMAKE_SOURCE_DIR}/uwp/src/uwp_iwad.cpp
     )
 
     set_source_files_properties (${UWP_SDL_MAIN} PROPERTIES COMPILE_OPTIONS "-permissive;-ZW")
     set_source_files_properties (${UWP_SDL_MAIN} PROPERTIES SKIP_PRECOMPILE_HEADERS TRUE )
+
+    set_source_files_properties(${CMAKE_SOURCE_DIR}/uwp/src/launcher.cpp PROPERTIES COMPILE_OPTIONS "/std:c++20")
 endif()
 
 if(SampleRate_FOUND)
@@ -241,11 +258,6 @@ if (CMAKE_SYSTEM_NAME STREQUAL "WindowsStore")
     )
 
     set_target_properties(${PROGRAM_PREFIX}doom PROPERTIES VS_WINDOWS_TARGET_PLATFORM_MIN_VERSION 10.0.19041.0)
-
-    # uwp iwad include
-    target_include_directories("${PROGRAM_PREFIX}doom" PRIVATE
-        ${CMAKE_SOURCE_DIR}/uwp/src
-    )
 
     # hacky workaround, I only want my iwad folder mods added to the doom build
     target_compile_definitions(${PROGRAM_PREFIX}doom PRIVATE
