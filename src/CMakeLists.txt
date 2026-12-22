@@ -173,6 +173,7 @@ else()
     # todo: this is clean for everything but hexen which gets UWP_SDL_MAIN tacked on below
     list(APPEND SOURCE_FILES_WITH_DEH
         ${UWP_SDL_MAIN}
+        ${CMAKE_SOURCE_DIR}/uwp/src/uwp_iwad.cpp
     )
 
     set_source_files_properties (${UWP_SDL_MAIN} PROPERTIES COMPILE_OPTIONS "-permissive;-ZW")
@@ -240,6 +241,17 @@ if (CMAKE_SYSTEM_NAME STREQUAL "WindowsStore")
     )
 
     set_target_properties(${PROGRAM_PREFIX}doom PROPERTIES VS_WINDOWS_TARGET_PLATFORM_MIN_VERSION 10.0.19041.0)
+
+    # uwp iwad include
+    target_include_directories("${PROGRAM_PREFIX}doom" PRIVATE
+        ${CMAKE_SOURCE_DIR}/uwp/src
+    )
+
+    # hacky workaround, I only want my iwad folder mods added to the doom build
+    target_compile_definitions(${PROGRAM_PREFIX}doom PRIVATE
+        _DOOM
+        # winrt headers are triggering this...
+        _SILENCE_EXPERIMENTAL_COROUTINE_DEPRECATION_WARNINGS)
 endif()
 target_include_directories("${PROGRAM_PREFIX}doom" PRIVATE ${GAME_INCLUDE_DIRS})
 target_link_libraries("${PROGRAM_PREFIX}doom" doom ${EXTRA_LIBS})

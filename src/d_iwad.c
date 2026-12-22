@@ -31,6 +31,10 @@
 #include "w_wad.h"
 #include "z_zone.h"
 
+#ifdef _UWP && _DOOM
+const char *uwp_GetIWADDir(void);
+#endif
+
 static const iwad_t iwads[] =
 {
     { "doom2.wad",    doom2,     commercial, "Doom II" },
@@ -800,9 +804,13 @@ static void BuildIWADDirList(void)
     // be different from the current directory.
     AddIWADDir(M_DirName(myargv[0]));
 
-#ifdef _UWP
-    // todo: Needs to be selectable ala gzdoom, also need to update config/save storage
-    AddIWADDir("E:/zandronum");
+#ifdef _UWP && _DOOM
+    // Reads users preference in iwaddir.txt or shows picker dialog
+    const char* uwpdir = uwp_GetIWADDir();
+    if (uwpdir)
+    {
+        AddIWADDir(uwpdir);
+    }
 #endif
 
     // Add DOOMWADDIR if it is in the environment
